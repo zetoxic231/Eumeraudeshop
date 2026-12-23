@@ -1,0 +1,1770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emeraude Shop — Digital Store &amp; Support</title>
+  <style>
+    :root {
+      --bg: #030704;
+      --panel: rgba(8, 22, 14, 0.72);
+      --panel-strong: rgba(6, 18, 11, 0.88);
+      --border: rgba(0, 255, 102, 0.22);
+      --border-strong: rgba(248, 250, 252, 0.35);
+      --neon: #00ff66;
+      --emerald: #10b981;
+      --white: #f8fafc;
+      --muted: #a7c4b5;
+      --glow: 0 0 24px rgba(0, 255, 102, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--white);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Ambient Neon Backdrop + Waves + Snow */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(0, 255, 102, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 10%, rgba(248, 250, 252, 0.11), transparent 40%),
+        linear-gradient(180deg, #030704 0%, #05110a 55%, #020503 100%);
+    }
+
+    .neon-tunnel {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      opacity: 0.42;
+      filter: blur(10px);
+    }
+
+    .waves-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 220px;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.55;
+    }
+
+    .wave {
+      position: absolute;
+      left: -10%;
+      width: 120%;
+      height: 100%;
+    }
+
+    .wave-green {
+      animation: waveMoveGreen 11s ease-in-out infinite alternate;
+    }
+
+    .wave-white {
+      animation: waveMoveWhite 15s ease-in-out infinite alternate-reverse;
+      opacity: 0.55;
+    }
+
+    @keyframes waveMoveGreen {
+      0% { transform: translateX(-3%) translateY(8px); }
+      100% { transform: translateX(3%) translateY(-10px); }
+    }
+
+    @keyframes waveMoveWhite {
+      0% { transform: translateX(3%) translateY(-6px); }
+      100% { transform: translateX(-3%) translateY(10px); }
+    }
+
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+
+    /* Merry Christmas Entry Gate */
+    .xmas-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(0, 255, 102, 0.2), transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(255, 59, 92, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(255, 209, 102, 0.14), transparent 45%),
+        rgba(3, 7, 4, 0.96);
+      backdrop-filter: blur(18px);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+      overflow: hidden;
+    }
+
+    .xmas-gate.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #gateSnowCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .xmas-corner-tree {
+      position: absolute;
+      bottom: -8px;
+      width: clamp(110px, 18vw, 210px);
+      height: auto;
+      z-index: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 0 22px rgba(0, 255, 102, 0.25));
+      animation: treeSway 5s ease-in-out infinite alternate;
+    }
+
+    .xmas-corner-tree.left { left: -10px; transform-origin: bottom center; }
+    .xmas-corner-tree.right { right: -10px; transform-origin: bottom center; animation-delay: -2.2s; }
+
+    @keyframes treeSway {
+      0% { transform: rotate(-1.4deg); }
+      100% { transform: rotate(1.4deg); }
+    }
+
+    .xmas-top-lights {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .xmas-gate-card {
+      position: relative;
+      z-index: 4;
+      width: min(620px, 100%);
+      text-align: center;
+      padding: 44px 30px 36px;
+      border-radius: 26px;
+      background: rgba(8, 22, 14, 0.84);
+      border: 1px solid rgba(0, 255, 102, 0.42);
+      box-shadow: 0 0 48px rgba(0, 255, 102, 0.24), inset 0 0 28px rgba(0, 255, 102, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      pointer-events: none;
+    }
+
+    .xmas-gate-card .xmas-gate-actions,
+    .xmas-gate-card .gate-tool-hint button {
+      pointer-events: auto;
+    }
+
+    .xmas-gate-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 8px;
+      position: relative;
+      z-index: 6;
+    }
+
+    .gate-ornaments-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .ornament {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      position: relative;
+      animation: ornamentSwing 2.8s ease-in-out infinite alternate;
+    }
+
+    .ornament::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: #e2e8f0;
+    }
+
+    .ornament.red { background: radial-gradient(circle at 30% 30%, #ff9aa9, #e11d48 70%); box-shadow: 0 0 12px rgba(225, 29, 72, 0.65); }
+    .ornament.gold { background: radial-gradient(circle at 30% 30%, #fff3b0, #f59e0b 70%); box-shadow: 0 0 12px rgba(245, 158, 11, 0.65); animation-delay: 0.4s; }
+    .ornament.green { background: radial-gradient(circle at 30% 30%, #a7f3d0, #00ff66 70%); box-shadow: 0 0 12px rgba(0, 255, 102, 0.65); animation-delay: 0.8s; }
+    .ornament.ice { background: radial-gradient(circle at 30% 30%, #ffffff, #bae6fd 70%); box-shadow: 0 0 12px rgba(186, 230, 253, 0.65); animation-delay: 1.2s; }
+
+    @keyframes ornamentSwing {
+      0% { transform: rotate(-7deg); }
+      100% { transform: rotate(7deg); }
+    }
+
+    .xmas-gate-title {
+      font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+      font-size: clamp(2.2rem, 6.2vw, 3.6rem);
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      background: linear-gradient(180deg, #ffffff 0%, #dcfce7 55%, #86efac 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 20px rgba(0, 255, 102, 0.35));
+    }
+
+    .gate-snow-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--white);
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(248, 250, 252, 0.24);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(16px);
+      background: rgba(3, 7, 4, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.04em;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--neon);
+      box-shadow: 0 0 14px var(--neon), 0 0 28px var(--neon);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--white);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--neon);
+      box-shadow: var(--glow);
+      transform: translateY(-1px);
+    }
+
+    .btn-neon {
+      background: linear-gradient(135deg, rgba(0, 255, 102, 0.22), rgba(16, 185, 129, 0.16));
+      border-color: var(--neon);
+      color: var(--white);
+    }
+
+
+    .xmas-welcomer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      padding: 18px 12px 10px;
+    }
+
+    .xmas-subtitle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: rgba(0, 255, 102, 0.06);
+      border: 1px solid rgba(0, 255, 102, 0.2);
+    }
+
+    .emeraude-stage {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 28px 10px;
+    }
+
+    .xmas-cap-on-text {
+      position: absolute;
+      top: -12px;
+      left: 16px;
+      width: 58px;
+      height: 46px;
+      transform: rotate(-16deg);
+      pointer-events: none;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+      z-index: 3;
+      animation: capWave 3.2s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+    @keyframes capWave {
+      0%, 100% { transform: translateY(0px) rotate(-16deg); }
+      50% { transform: translateY(-9px) rotate(-12deg); }
+    }
+
+    .emeraude-banner {
+      font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+      font-size: clamp(2.4rem, 6.2vw, 4.4rem);
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      line-height: 1.05;
+      display: inline-flex;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 0 18px rgba(0, 255, 102, 0.28));
+    }
+
+    .wave-char {
+      display: inline-block;
+      background: linear-gradient(180deg, #ffffff 0%, #dcfce7 55%, #86efac 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: textWave 3.2s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    @keyframes textWave {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-9px) rotate(1.4deg);
+      }
+    }
+
+    .led-string-overlay {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 16px;
+      height: 36px;
+      pointer-events: none;
+      z-index: 4;
+      overflow: visible;
+      animation: ledWaveFloat 3.2s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    @keyframes ledWaveFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .led-bulb {
+      animation: ledTwinkle 2.2s ease-in-out infinite alternate;
+    }
+    .led-bulb.b2 { animation-delay: 0.35s; }
+    .led-bulb.b3 { animation-delay: 0.7s; }
+    .led-bulb.b4 { animation-delay: 1.05s; }
+    .led-bulb.b5 { animation-delay: 1.4s; }
+
+    @keyframes ledTwinkle {
+      0% { opacity: 0.45; }
+      100% { opacity: 1; }
+    }
+
+    /* Hero */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 36px 28px;
+      backdrop-filter: blur(14px);
+      box-shadow: var(--glow);
+      margin-bottom: 26px;
+      display: block;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--neon);
+      border: 1px solid rgba(0, 255, 102, 0.35);
+      background: rgba(0, 255, 102, 0.08);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      line-height: 1.08;
+      margin-bottom: 12px;
+      text-shadow: 0 0 24px rgba(0, 255, 102, 0.25);
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 62ch;
+      margin-bottom: 20px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero-card {
+      background: var(--panel-strong);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .hero-card h3 {
+      font-size: 0.95rem;
+      color: var(--neon);
+      margin-bottom: 10px;
+    }
+
+    .cmd-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      color: var(--white);
+      margin-bottom: 10px;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--white);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--neon);
+      box-shadow: var(--glow);
+    }
+
+    .cats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cat-btn {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .cat-btn.active,
+    .cat-btn:hover {
+      color: var(--bg);
+      background: var(--neon);
+      border-color: var(--neon);
+      font-weight: 700;
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: 0.22s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--neon);
+      box-shadow: var(--glow);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .cat-pill {
+      font-size: 0.75rem;
+      color: var(--neon);
+      background: rgba(0, 255, 102, 0.09);
+      border: 1px solid rgba(0, 255, 102, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 10px;
+    }
+
+    .price {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--neon);
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .card-actions .btn {
+      height: 40px;
+      justify-content: center;
+      padding: 0 10px;
+    }
+
+    /* Drawer & Modals */
+    .drawer-backdrop,
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .drawer-backdrop.open,
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .drawer-backdrop {
+      justify-content: flex-end;
+      padding: 0;
+    }
+
+    .drawer {
+      width: min(430px, 100vw);
+      height: 100vh;
+      background: var(--panel-strong);
+      border-left: 1px solid var(--border);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .modal {
+      width: min(540px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--panel-strong);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--glow);
+    }
+
+    .cart-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--white);
+      cursor: pointer;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 12px;
+      margin-bottom: 5px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
+      color: var(--white);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+    }
+
+    .ticket-box {
+      margin-top: 12px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px dashed var(--neon);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      color: var(--white);
+    }
+
+    footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer"></div>
+
+  <!-- Blurred SVG Neon Triangle Tunnel -->
+  <svg class="neon-tunnel" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <polygon points="600,70 120,640 1080,640" fill="none" stroke="#00ff66" stroke-width="6" />
+    <polygon points="600,155 235,600 965,600" fill="none" stroke="#00ff66" stroke-width="4" />
+    <polygon points="600,240 345,555 855,555" fill="none" stroke="#f8fafc" stroke-width="3" />
+    <polygon points="600,320 445,510 755,510" fill="none" stroke="#00ff66" stroke-width="2.5" />
+  </svg>
+
+  <!-- Animated Neon Green & White Waves -->
+  <div class="waves-wrap" aria-hidden="true">
+    <svg class="wave wave-green" viewBox="0 0 1440 220" preserveAspectRatio="none">
+      <path fill="rgba(0,255,102,0.22)" d="M0,128 C280,210 520,40 860,120 C1140,185 1300,90 1440,110 L1440,220 L0,220 Z" />
+    </svg>
+    <svg class="wave wave-white" viewBox="0 0 1440 220" preserveAspectRatio="none">
+      <path fill="rgba(248,250,252,0.14)" d="M0,150 C320,60 640,220 1020,115 C1240,55 1360,130 1440,145 L1440,220 L0,220 Z" />
+    </svg>
+  </div>
+
+  <canvas id="snowCanvas"></canvas>
+
+  <!-- Merry Christmas Entry Gate -->
+  <div class="xmas-gate" id="xmasGate" role="dialog" aria-modal="true" aria-labelledby="xmasGateTitle">
+    <!-- Top Festive String Lights -->
+    <svg class="xmas-top-lights" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,12 Q180,62 360,18 T720,24 T1080,16 T1440,34" fill="none" stroke="rgba(248,250,252,0.35)" stroke-width="2" />
+      <circle class="led-bulb" cx="90" cy="32" r="5" fill="#ff3b5c" />
+      <circle class="led-bulb b2" cx="210" cy="44" r="5" fill="#ffd166" />
+      <circle class="led-bulb b3" cx="330" cy="24" r="5" fill="#00ff66" />
+      <circle class="led-bulb b4" cx="460" cy="34" r="5" fill="#f8fafc" />
+      <circle class="led-bulb b5" cx="600" cy="38" r="5" fill="#ff3b5c" />
+      <circle class="led-bulb b2" cx="740" cy="25" r="5" fill="#ffd166" />
+      <circle class="led-bulb b3" cx="880" cy="35" r="5" fill="#00ff66" />
+      <circle class="led-bulb b4" cx="1020" cy="22" r="5" fill="#f8fafc" />
+      <circle class="led-bulb b5" cx="1170" cy="28" r="5" fill="#ff3b5c" />
+      <circle class="led-bulb b2" cx="1320" cy="32" r="5" fill="#ffd166" />
+    </svg>
+
+    <!-- Left & Right Decorated Christmas Trees -->
+    <svg class="xmas-corner-tree left" viewBox="0 0 180 230" aria-hidden="true">
+      <rect x="76" y="185" width="28" height="38" rx="4" fill="#5c3a21" />
+      <polygon points="90,14 26,112 154,112" fill="#0b5d34" />
+      <polygon points="90,54 18,154 162,154" fill="#0e7a43" />
+      <polygon points="90,98 10,196 170,196" fill="#129954" />
+      <polygon points="90,2 96,18 114,18 100,28 105,45 90,35 75,45 80,28 66,18 84,18" fill="#ffd166" />
+      <circle cx="66" cy="100" r="6" fill="#ff3b5c" />
+      <circle cx="118" cy="126" r="6" fill="#ffd166" />
+      <circle cx="52" cy="166" r="6" fill="#00ff66" />
+      <circle cx="128" cy="176" r="6" fill="#f8fafc" />
+    </svg>
+
+    <svg class="xmas-corner-tree right" viewBox="0 0 180 230" aria-hidden="true">
+      <rect x="76" y="185" width="28" height="38" rx="4" fill="#5c3a21" />
+      <polygon points="90,14 26,112 154,112" fill="#0b5d34" />
+      <polygon points="90,54 18,154 162,154" fill="#0e7a43" />
+      <polygon points="90,98 10,196 170,196" fill="#129954" />
+      <polygon points="90,2 96,18 114,18 100,28 105,45 90,35 75,45 80,28 66,18 84,18" fill="#ffd166" />
+      <circle cx="114" cy="96" r="6" fill="#ff3b5c" />
+      <circle cx="62" cy="132" r="6" fill="#ffd166" />
+      <circle cx="126" cy="162" r="6" fill="#00ff66" />
+      <circle cx="54" cy="180" r="6" fill="#f8fafc" />
+    </svg>
+
+    <!-- Interactive Snow, Snowball Rolling & Drag-and-Throw Canvas -->
+    <canvas id="gateSnowCanvas"></canvas>
+
+    <div class="xmas-gate-card">
+      <div class="xmas-garland" aria-hidden="true">
+        <span class="xmas-lights">
+          <span class="bulb bulb-red"></span>
+          <span class="bulb bulb-gold"></span>
+          <span class="bulb bulb-neon"></span>
+          <span class="bulb bulb-white"></span>
+        </span>
+        <span style="font-size:0.78rem;letter-spacing:0.14em;color:var(--neon);font-weight:700;">EMERAUDE HOLIDAY EDITION</span>
+        <span class="xmas-lights">
+          <span class="bulb bulb-white"></span>
+          <span class="bulb bulb-neon"></span>
+          <span class="bulb bulb-gold"></span>
+          <span class="bulb bulb-red"></span>
+        </span>
+      </div>
+
+      <div class="gate-ornaments-row" aria-hidden="true">
+        <span class="ornament red"></span>
+        <span class="ornament gold"></span>
+        <span class="ornament green"></span>
+        <span class="ornament ice"></span>
+        <span class="ornament red"></span>
+        <span class="ornament gold"></span>
+        <span class="ornament green"></span>
+      </div>
+
+      <h2 class="xmas-gate-title" id="xmasGateTitle">Merry Christmas</h2>
+      <p style="color:var(--muted);max-width:46ch;">
+        Hover snow to make it fall, roll your cursor through drifts to build snowballs, then drag &amp; throw them!
+      </p>
+      <div class="gate-snow-badge">
+        <span>❄ Hover: Fall</span>
+        <span>•</span>
+        <span>⚪ Roll: Build Snowball</span>
+        <span>•</span>
+        <span>🎯 Drag &amp; Release: Throw</span>
+      </div>
+
+      <div class="xmas-gate-actions">
+        <button class="btn btn-neon" id="enterWithMusicBtn" type="button">Enter with Music</button>
+        <button class="btn" id="enterWithoutMusicBtn" type="button">Enter Muted</button>
+        <button class="btn" id="enterNeutralBtn" type="button">Enter Store</button>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <nav class="nav">
+      <a class="brand" href="#top">
+        <span class="brand-dot"></span>
+        <span>EMERAUDE SHOP</span>
+      </a>
+      <div class="nav-controls">
+        <button class="btn" id="snowToggle" type="button">Snow: ON</button>
+        <button class="btn" id="musicToggle" type="button">Music: --</button>
+        <a class="btn" href="https://discord.gg/a7pszB8Rx" target="_blank" rel="noopener noreferrer">Discord Server</a>
+        <button class="btn btn-neon" id="openCartBtn" type="button">Cart (<span id="cartCount">0</span>)</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container" id="top">
+    <section class="hero">
+      <div class="xmas-welcomer">
+        <div class="xmas-subtitle-pill">
+          <span>Season&apos;s Greetings</span>
+          <span style="color:var(--neon);">•</span>
+          <span>Digital Store &amp; Support</span>
+        </div>
+
+        <div class="emeraude-stage">
+          <svg class="xmas-cap-on-text" viewBox="0 0 72 58" aria-hidden="true">
+            <path d="M12 43 C20 14, 45 7, 61 21 C49 23, 38 29, 31 43 Z" fill="#e11d48" />
+            <path d="M12 43 Q36 35 60 43" stroke="#bbf7d0" stroke-width="2" fill="none" opacity="0.55" />
+            <rect x="9" y="39" width="48" height="11" rx="5.5" fill="#f8fafc" />
+            <circle cx="62" cy="21" r="6.5" fill="#f8fafc" />
+          </svg>
+
+          <span class="emeraude-banner" aria-label="EMERAUDE"><span class="wave-char" style="animation-delay:0.00s">E</span><span class="wave-char" style="animation-delay:0.16s">M</span><span class="wave-char" style="animation-delay:0.32s">E</span><span class="wave-char" style="animation-delay:0.48s">R</span><span class="wave-char" style="animation-delay:0.64s">A</span><span class="wave-char" style="animation-delay:0.80s">U</span><span class="wave-char" style="animation-delay:0.96s">D</span><span class="wave-char" style="animation-delay:1.12s">E</span></span>
+
+          <svg class="led-string-overlay" viewBox="0 0 520 48" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M6,10 Q70,28 135,11 T265,13 T395,10 T514,14" fill="none" stroke="rgba(248,250,252,0.45)" stroke-width="1.6" />
+            <circle class="led-bulb" cx="42" cy="19" r="4.2" fill="#ff4d6d" />
+            <circle class="led-bulb b2" cx="95" cy="19" r="4.2" fill="#ffd166" />
+            <circle class="led-bulb b3" cx="155" cy="14" r="4.2" fill="#00ff66" />
+            <circle class="led-bulb b4" cx="212" cy="19" r="4.2" fill="#f8fafc" />
+            <circle class="led-bulb b5" cx="272" cy="14" r="4.2" fill="#ff4d6d" />
+            <circle class="led-bulb b2" cx="332" cy="18" r="4.2" fill="#ffd166" />
+            <circle class="led-bulb b3" cx="392" cy="11" r="4.2" fill="#00ff66" />
+            <circle class="led-bulb b4" cx="456" cy="15" r="4.2" fill="#f8fafc" />
+          </svg>
+        </div>
+
+        <p style="margin-bottom:6px;max-width:56ch;">
+          Browse all 19 digital services, streaming access, accounts, boosts, and custom tools.
+          Add items to your cart and open a Discord checkout ticket directly for our team.
+        </p>
+        <div class="hero-actions" style="justify-content:center;">
+          <a class="btn btn-neon" href="#catalog">Explore Catalog (19)</a>
+          <a class="btn" href="https://discord.gg/a7pszB8Rx" target="_blank" rel="noopener noreferrer">Join Support Server</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog">
+      <div class="toolbar">
+        <input class="search-input" id="searchInput" type="search" placeholder="Search 19 products, streaming, Discord boosts, accounts..." />
+        <div class="cats" id="categoryTabs"></div>
+      </div>
+      <div class="grid" id="productGrid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Emeraude Shop • Digital Store &amp; Support</span>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a class="btn" href="https://discord.gg/a7pszB8Rx" target="_blank" rel="noopener noreferrer">discord.gg/a7pszB8Rx</a>
+    </div>
+  </footer>
+
+  <!-- Cart Drawer -->
+  <div class="drawer-backdrop" id="cartBackdrop">
+    <aside class="drawer" aria-label="Shopping Cart">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2>Your Cart</h2>
+        <button class="btn" id="closeCartBtn" type="button">Close</button>
+      </div>
+      <div id="cartItems" style="display:flex;flex-direction:column;gap:10px;flex:1;"></div>
+      <div style="border-top:1px solid var(--border);padding-top:14px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span>Fixed Subtotal</span>
+          <strong id="cartSubtotal">$0.00</strong>
+        </div>
+        <div id="customSizeNote" style="font-size:0.8rem;color:var(--neon);margin-bottom:12px;"></div>
+        <button class="btn btn-neon" id="openCheckoutBtn" type="button" style="width:100%;justify-content:center;">
+          Open Checkout Ticket
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Quick View Modal -->
+  <div class="modal-backdrop" id="quickBackdrop">
+    <div class="modal" id="quickModal"></div>
+  </div>
+
+  <!-- Checkout Ticket Modal -->
+  <div class="modal-backdrop" id="checkoutBackdrop">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2>Discord Ticket Checkout</h2>
+        <button class="btn" id="closeCheckoutBtn" type="button">Close</button>
+      </div>
+      <p style="color:var(--muted);font-size:0.9rem;margin-bottom:12px;">
+        Submit your cart to open a ticket via webhook (if configured) or copy the formatted ticket message for our server.
+      </p>
+      <div id="checkoutSummary" class="ticket-box"></div>
+      <form id="ticketForm">
+        <label for="discordUser">Discord Username *</label>
+        <input id="discordUser" type="text" required placeholder="e.g. emeraude_buyer" />
+
+        <label for="contactInfo">Email / Optional Contact</label>
+        <input id="contactInfo" type="text" placeholder="optional" />
+
+        <label for="orderNotes">Order Notes / Size Details</label>
+        <textarea id="orderNotes" rows="3" placeholder="Specify size for Depends on content items, preferences, etc."></textarea>
+
+        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+          <button class="btn btn-neon" type="submit">Create Ticket</button>
+          <button class="btn" type="button" id="copyTicketBtn">Copy Ticket Text</button>
+          <a class="btn" href="https://discord.gg/a7pszB8Rx" target="_blank" rel="noopener noreferrer">Open Discord Server</a>
+        </div>
+      </form>
+      <div id="ticketStatus" class="ticket-box" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+    // Configure your Discord Webhook URL and Server Invite Link
+    const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1585280091317870773/z8i8ij8a2MA48tgCWQU0A7bIkF0jdBqxGUDb46UnwOTqLoBELjx2vna8BFsG4eqSA7kt";
+    const DISCORD_INVITE_URL = "https://discord.gg/a7pszB8Rx";
+
+    const PRODUCTS = [
+      { id: "branding", name: "Custom Branding & Graphics", category: "Design", price: null, stock: "Unlimited", delivery: "24-48 hours", logo: "design", desc: "Tailored logos, banners, thumbnails, and cohesive visual identity kits." },
+      { id: "discord-setup", name: "Full Discord Server Setup", category: "Discord Services", price: null, stock: "In Stock (10)", delivery: "1-3 days", logo: "discord", desc: "Complete channel architecture, roles, permissions, verification, and moderation bots." },
+      { id: "custom-bot", name: "Custom Bot / Automation", category: "Development", price: null, stock: "In Stock (5)", delivery: "2-5 days", logo: "dev", desc: "Bespoke Discord bots, ticket workflows, webhooks, and automated task scripts." },
+      { id: "crunchyroll", name: "Crunchy roll megafan", category: "Streaming", price: 0.20, stock: "In Stock (100)", delivery: "1-3 days", logo: "crunchyroll", desc: "Mega Fan anime streaming access with ad-free episodes and offline viewing." },
+      { id: "youtube", name: "Youtube premium", category: "Streaming", price: 0.90, stock: "Unlimited", delivery: "1-3 days", logo: "youtube", desc: "Ad-free video playback, background listening, and YouTube Music access." },
+      { id: "netflix", name: "Netflix premium lifetime no ADS", category: "Streaming", price: 0.15, stock: "Unlimited", delivery: "1-3 days", logo: "netflix", desc: "Ad-free streaming access for movies and series with fast delivery." },
+      { id: "prime", name: "Prime video premium lifetime acc", category: "Streaming", price: 0.90, stock: "Unlimited", delivery: "1-3 days", logo: "prime", desc: "Prime Video account access for originals, films, and TV collections." },
+      { id: "ig-1k", name: "Instagram acc 1k followers", category: "Accounts", price: 5.20, stock: "Unlimited", delivery: "1-3 days", logo: "instagram", desc: "Instagram account with ~1k followers ready for branding or outreach." },
+      { id: "twitch-2k", name: "Twitch acc 2k followers", category: "Accounts", price: 1.20, stock: "Unlimited", delivery: "1-3 days", logo: "twitch", desc: "Twitch profile featuring ~2k followers for creator momentum." },
+      { id: "twitch-5k", name: "Twitch acc 5k followers", category: "Accounts", price: 1.70, stock: "Unlimited", delivery: "1-3 days", logo: "twitch", desc: "Twitch profile featuring ~5k followers with clean setup." },
+      { id: "fortnite", name: "Fortinite acc", category: "Accounts", price: null, stock: "Unlimited", delivery: "1-3 days", logo: "fortnite", desc: "Fortnite account option where pricing depends on locker size and rarity." },
+      { id: "twitch-9k", name: "Twitch acc 9k followers", category: "Account", price: 2.50, stock: "Unlimited", delivery: "1-3 days", logo: "twitch", desc: "High-follower Twitch account (~9k followers) delivered via ticket." },
+      { id: "gaming-acc", name: "Gaming acc", category: "Account", price: null, stock: "Unlimited", delivery: "1-3 days", logo: "gaming", desc: "Multi-title or selected game account priced by requested tier/size." },
+      { id: "gta6", name: "GTA 6", category: "Account", price: 35, stock: "Unlimited", delivery: "1-3 days", logo: "gta", desc: "GTA 6 edition / access listing handled with full ticket instructions." },
+      { id: "boost-14", name: "Server boost x14 1month", category: "Discord", price: 1.50, stock: "Unlimited", delivery: "1-3 days", logo: "boost", desc: "14x Discord Server Boosts for 1 month to unlock Level 3 perks." },
+      { id: "boost-28", name: "28x, 1 months", category: "Discord", price: 2.90, stock: "Unlimited", delivery: "1-3 days", logo: "boost", desc: "28x Discord Server Boosts for 1 month for maximum server upgrades." },
+      { id: "others", name: "Others", category: "Others", price: null, stock: "Unlimited", delivery: "1-3 days", logo: "others", desc: "Custom digital requests and specialty bundles; price depends on size." },
+      { id: "tools", name: "Tools", category: "Others", price: null, stock: "Unlimited", delivery: "1-3 days", logo: "tools", desc: "Utilities, scripts, and workflow tools priced by scope and size." },
+      { id: "pc-tweak", name: "PC Tweak Optimization Pack", category: "PC Tweaks", price: 2.00, stock: "Unlimited", delivery: "Instant / 1-24h", logo: "tweak", desc: "Windows performance tweaks, debloat scripts, input-latency reductions, and FPS tuning." }
+    ];
+
+    const LOGOS = {
+      crunchyroll: `<svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#f47521"/><path d="M18.5 9.5A6.5 6.5 0 1 0 20.5 16a5 5 0 1 1-2-6.5z" fill="#fff"/><circle cx="17.5" cy="11.5" r="2" fill="#f47521"/></svg>`,
+      youtube: `<svg width="28" height="28" viewBox="0 0 28 28"><rect x="2" y="6" width="24" height="16" rx="5" fill="#ff0033"/><polygon points="12,10.5 18.5,14 12,17.5" fill="#fff"/></svg>`,
+      netflix: `<svg width="28" height="28" viewBox="0 0 28 28"><rect x="4" y="3" width="20" height="22" rx="3" fill="#141414"/><path d="M8.5 22V6h3l4.5 10.5V6h3v16h-3L11.5 11.5V22z" fill="#e50914"/></svg>`,
+      prime: `<svg width="28" height="28" viewBox="0 0 28 28"><rect x="3" y="4" width="22" height="20" rx="5" fill="#00a8e1"/><text x="14" y="16" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="800">PRIME</text><path d="M7 20.5c4.5 2.5 9.5 2.5 14 0" stroke="#ffd814" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+      instagram: `<svg width="28" height="28" viewBox="0 0 28 28"><rect x="3" y="3" width="22" height="22" rx="6" fill="#e1306c"/><rect x="7.5" y="7.5" width="13" height="13" rx="4" stroke="#fff" stroke-width="2" fill="none"/><circle cx="14" cy="14" r="3" stroke="#fff" stroke-width="2" fill="none"/><circle cx="18.8" cy="9.2" r="1.2" fill="#fff"/></svg>`,
+      twitch: `<svg width="28" height="28" viewBox="0 0 28 28"><path d="M6 4h18v11.5L19 21h-4.5l-3 3H9v-3H6V4z" fill="#9146ff"/><rect x="12.5" y="9" width="2.2" height="6.5" fill="#fff"/><rect x="17.5" y="9" width="2.2" height="6.5" fill="#fff"/></svg>`,
+      discord: `<svg width="28" height="28" viewBox="0 0 28 28"><rect x="2.5" y="4" width="23" height="20" rx="6" fill="#5865f2"/><circle cx="10.5" cy="14" r="2.2" fill="#fff"/><circle cx="17.5" cy="14" r="2.2" fill="#fff"/></svg>`,
+      boost: `<svg width="28" height="28" viewBox="0 0 28 28"><polygon points="14,3 24,14 14,25 4,14" fill="#ff73fa"/><polygon points="14,8 19.5,14 14,20 8.5,14" fill="#fff"/></svg>`,
+      fortnite: `<svg width="28" height="28" viewBox="0 0 28 28"><rect x="3" y="3" width="22" height="22" rx="5" fill="#0ea5e9"/><path d="M9 7h10v4h-6v2.5h5v4h-5V22H9V7z" fill="#fff"/></svg>`,
+      gta: `<svg width="28" height="28" viewBox="0 0 28 28"><rect x="3" y="3" width="22" height="22" rx="5" fill="#16a34a"/><text x="14" y="17.5" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="900">VI</text></svg>`,
+      gaming: `<svg width="28" height="28" viewBox="0 0 28 28"><rect x="3" y="7" width="22" height="14" rx="6" fill="#00ff66" fill-opacity="0.2" stroke="#00ff66" stroke-width="1.8"/><path d="M9.5 14h4M11.5 12v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="13" r="1.3" fill="#fff"/><circle cx="20.3" cy="15" r="1.3" fill="#fff"/></svg>`,
+      design: `<svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="none" stroke="#00ff66" stroke-width="2"/><path d="M8 20L20 8" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+      dev: `<svg width="28" height="28" viewBox="0 0 28 28"><rect x="3" y="5" width="22" height="18" rx="4" fill="none" stroke="#00ff66" stroke-width="2"/><path d="M9 11l3 3-3 3M14.5 17H19" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/></svg>`,
+      tools: `<svg width="28" height="28" viewBox="0 0 28 28"><path d="M17 6a5 5 0 0 0-4.6 7L6.5 19l2.5 2.5 5.9-5.9A5 5 0 0 0 22 11l-3 3-2.5-2.5 3-3A5 5 0 0 0 17 6z" fill="#00ff66"/></svg>`,
+      others: `<svg width="28" height="28" viewBox="0 0 28 28"><rect x="5" y="5" width="7" height="7" rx="1.5" fill="#00ff66"/><rect x="16" y="5" width="7" height="7" rx="1.5" fill="#f8fafc"/><rect x="5" y="16" width="7" height="7" rx="1.5" fill="#f8fafc"/><rect x="16" y="16" width="7" height="7" rx="1.5" fill="#00ff66"/></svg>`,
+      tweak: `<svg width="28" height="28" viewBox="0 0 28 28"><rect x="3" y="5" width="22" height="15" rx="3" fill="none" stroke="#00ff66" stroke-width="2"/><path d="M10 23h8M14 20v3" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/><path d="M8 13h3l1.5-3 3 6 1.5-3h3" stroke="#00ff66" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    };
+
+    const state = {
+      category: "All",
+      search: "",
+      cart: [],
+      snow: true
+    };
+
+    const formatPrice = (price) => (price === null || price === undefined ? "Depends on content" : `$${price.toFixed(2)}`);
+
+    function renderCategories() {
+      const cats = ["All", ...new Set(PRODUCTS.map((p) => p.category))];
+      const wrap = document.getElementById("categoryTabs");
+      wrap.innerHTML = cats.map((c) => `<button class="cat-btn ${state.category === c ? "active" : ""}" data-cat="${c}" type="button">${c}</button>`).join("");
+      wrap.querySelectorAll(".cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.category = btn.dataset.cat;
+          renderCategories();
+          renderProducts();
+        });
+      });
+    }
+
+    function renderProducts() {
+      const q = state.search.trim().toLowerCase();
+      const filtered = PRODUCTS.filter((p) => {
+        const matchCat = state.category === "All" || p.category === state.category;
+        const matchText = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      const grid = document.getElementById("productGrid");
+      grid.innerHTML = filtered.map((p) => `
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <div class="logo-badge">${LOGOS[p.logo] || LOGOS.others}</div>
+              <span class="cat-pill">${p.category}</span>
+            </div>
+            <h2 style="margin-top:12px;">${p.name}</h2>
+            <p>${p.desc}</p>
+          </div>
+          <div>
+            <div class="meta">
+              <span class="price">${formatPrice(p.price)}</span>
+              <span>${p.delivery}</span>
+            </div>
+            <div class="card-actions" style="margin-top:10px;">
+              <button class="btn" type="button" onclick="openQuickView('${p.id}')">Quick View</button>
+              <button class="btn btn-neon" type="button" onclick="addToCart('${p.id}')">+ Add</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function addToCart(id) {
+      const item = PRODUCTS.find((p) => p.id === id);
+      if (!item) return;
+      const existing = state.cart.find((c) => c.id === id);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ ...item, qty: 1 });
+      renderCart();
+    }
+
+    function changeQty(id, delta) {
+      const idx = state.cart.findIndex((c) => c.id === id);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      const count = state.cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById("cartCount").textContent = count;
+
+      const wrap = document.getElementById("cartItems");
+      if (!state.cart.length) {
+        wrap.innerHTML = `<p style="color:var(--muted);">Your cart is empty. Add items from the catalog to open a ticket.</p>`;
+      } else {
+        wrap.innerHTML = state.cart.map((i) => `
+          <div class="cart-item">
+            <div>
+              <div style="font-weight:700;font-size:0.92rem;">${i.name}</div>
+              <div style="font-size:0.8rem;color:var(--muted);">${formatPrice(i.price)}</div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" type="button" onclick="changeQty('${i.id}', -1)">-</button>
+              <span>${i.qty}</span>
+              <button class="qty-btn" type="button" onclick="changeQty('${i.id}', 1)">+</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const fixedSubtotal = state.cart.reduce((sum, i) => sum + (typeof i.price === "number" ? i.price * i.qty : 0), 0);
+      const hasCustom = state.cart.some((i) => i.price === null);
+      document.getElementById("cartSubtotal").textContent = `$${fixedSubtotal.toFixed(2)}`;
+      document.getElementById("customSizeNote").textContent = hasCustom ? "+ Includes custom-sized item(s) (Depends on content)" : "";
+    }
+
+    function openQuickView(id) {
+      const p = PRODUCTS.find((item) => item.id === id);
+      if (!p) return;
+      const modal = document.getElementById("quickModal");
+      modal.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="logo-badge">${LOGOS[p.logo] || LOGOS.others}</div>
+            <div>
+              <h2>${p.name}</h2>
+              <span class="cat-pill">${p.category}</span>
+            </div>
+          </div>
+          <button class="btn" type="button" onclick="closeQuickView()">Close</button>
+        </div>
+        <p style="color:var(--muted);margin:14px 0;">${p.desc}</p>
+        <div class="cmd-box">/product ${p.name}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0;">
+          <span class="price">${formatPrice(p.price)}</span>
+          <span style="color:var(--muted);font-size:0.86rem;">${p.stock} • ${p.delivery}</span>
+        </div>
+        <button class="btn btn-neon" style="width:100%;justify-content:center;" type="button" onclick="addToCart('${p.id}');closeQuickView();">
+          + Add to Cart
+        </button>
+      `;
+      document.getElementById("quickBackdrop").classList.add("open");
+    }
+
+    function closeQuickView() {
+      document.getElementById("quickBackdrop").classList.remove("open");
+    }
+
+    function buildTicketPayload() {
+      const ticketId = "EMR-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+      const user = document.getElementById("discordUser").value.trim() || "Not provided";
+      const contact = document.getElementById("contactInfo").value.trim() || "None";
+      const notes = document.getElementById("orderNotes").value.trim() || "None";
+      const lines = state.cart.map((i) => `- ${i.name} x${i.qty} (${formatPrice(i.price)})`);
+      const subtotal = state.cart.reduce((s, i) => s + (typeof i.price === "number" ? i.price * i.qty : 0), 0);
+      const hasCustom = state.cart.some((i) => i.price === null);
+
+      const text = [
+        `Ticket: ${ticketId}`,
+        `Discord: ${user}`,
+        `Contact: ${contact}`,
+        `Items:`,
+        ...(lines.length ? lines : ["- Empty cart"]),
+        `Fixed Subtotal: $${subtotal.toFixed(2)}${hasCustom ? " + Depends on content" : ""}`,
+        `Notes: ${notes}`,
+        `Server: ${DISCORD_INVITE_URL}`
+      ].join("\n");
+
+      return { ticketId, user, contact, notes, lines, subtotal, hasCustom, text };
+    }
+
+    function openCheckout() {
+      const payload = buildTicketPayload();
+      document.getElementById("checkoutSummary").textContent = payload.text;
+      document.getElementById("ticketStatus").style.display = "none";
+      document.getElementById("checkoutBackdrop").classList.add("open");
+    }
+
+    document.getElementById("openCartBtn").addEventListener("click", () => document.getElementById("cartBackdrop").classList.add("open"));
+    document.getElementById("closeCartBtn").addEventListener("click", () => document.getElementById("cartBackdrop").classList.remove("open"));
+    document.getElementById("openCheckoutBtn").addEventListener("click", openCheckout);
+    document.getElementById("closeCheckoutBtn").addEventListener("click", () => document.getElementById("checkoutBackdrop").classList.remove("open"));
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderProducts();
+    });
+
+    document.getElementById("copyTicketBtn").addEventListener("click", async () => {
+      const payload = buildTicketPayload();
+      await navigator.clipboard.writeText(payload.text);
+      const status = document.getElementById("ticketStatus");
+      status.style.display = "block";
+      status.textContent = "Ticket text copied to clipboard. Paste it inside a ticket in " + DISCORD_INVITE_URL;
+    });
+
+    document.getElementById("ticketForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = buildTicketPayload();
+      const status = document.getElementById("ticketStatus");
+      status.style.display = "block";
+
+      if (DISCORD_WEBHOOK_URL) {
+        try {
+          const res = await fetch(DISCORD_WEBHOOK_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              embeds: [{
+                title: `New Emeraude Ticket — ${payload.ticketId}`,
+                color: 0x00ff66,
+                fields: [
+                  { name: "Discord", value: payload.user, inline: true },
+                  { name: "Contact", value: payload.contact, inline: true },
+                  { name: "Items", value: payload.lines.join("\n") || "None" },
+                  { name: "Subtotal", value: `$${payload.subtotal.toFixed(2)}${payload.hasCustom ? " + Depends on content" : ""}` },
+                  { name: "Notes", value: payload.notes }
+                ]
+              }]
+            })
+          });
+          status.textContent = res.ok
+            ? `Ticket ${payload.ticketId} sent to Discord! Join ${DISCORD_INVITE_URL} for support.`
+            : `Webhook returned status ${res.status}. Copy the ticket text above and open a ticket manually.`;
+        } catch {
+          status.textContent = "Could not send webhook from browser. Copy the ticket text above and paste it in Discord.";
+        }
+      } else {
+        status.textContent = `Ticket ${payload.ticketId} prepared. Set DISCORD_WEBHOOK_URL for auto-posting, or copy the text above into ${DISCORD_INVITE_URL}.`;
+      }
+
+      state.cart = [];
+      renderCart();
+    });
+
+    // Snowfall Canvas
+    const snowCanvas = document.getElementById("snowCanvas");
+    const sctx = snowCanvas.getContext("2d");
+    let flakes = [];
+
+    function resizeSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      flakes = Array.from({ length: 85 }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 2.6 + 0.8,
+        speed: Math.random() * 1.1 + 0.4,
+        drift: (Math.random() - 0.5) * 0.6,
+        green: Math.random() < 0.22
+      }));
+    }
+
+    function drawSnow() {
+      sctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      if (state.snow) {
+        for (const f of flakes) {
+          sctx.beginPath();
+          sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          sctx.fillStyle = f.green ? "rgba(0,255,102,0.75)" : "rgba(248,250,252,0.78)";
+          sctx.fill();
+          f.y += f.speed;
+          f.x += f.drift;
+          if (f.y > snowCanvas.height) { f.y = -6; f.x = Math.random() * snowCanvas.width; }
+          if (f.x > snowCanvas.width) f.x = 0;
+          if (f.x < 0) f.x = snowCanvas.width;
+        }
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    document.getElementById("snowToggle").addEventListener("click", (e) => {
+      state.snow = !state.snow;
+      e.target.textContent = `Snow: ${state.snow ? "ON" : "OFF"}`;
+    });
+
+    // Background Christmas Music (MP3) — neutral state (null) by default
+    const bgMusic = new Audio("music.mp3");
+    bgMusic.loop = true;
+    bgMusic.volume = 0.45;
+    let musicState = null; // null = unset (--), true = ON, false = OFF
+
+    const musicBtn = document.getElementById("musicToggle");
+    const xmasGate = document.getElementById("xmasGate");
+
+    function setMusicState(nextState) {
+      musicState = nextState;
+      if (nextState === true) {
+        bgMusic.play().then(() => {
+          musicBtn.textContent = "Music: ON";
+        }).catch(() => {
+          musicState = false;
+          musicBtn.textContent = "Music: OFF";
+        });
+      } else if (nextState === false) {
+        bgMusic.pause();
+        musicBtn.textContent = "Music: OFF";
+      } else {
+        bgMusic.pause();
+        musicBtn.textContent = "Music: --";
+      }
+    }
+
+    function dismissGate() {
+      xmasGate.classList.add("hidden");
+    }
+
+    musicBtn.addEventListener("click", () => {
+      if (musicState === true) {
+        setMusicState(false);
+      } else {
+        setMusicState(true);
+      }
+    });
+
+    document.getElementById("enterWithMusicBtn").addEventListener("click", () => {
+      setMusicState(true);
+      dismissGate();
+    });
+
+    document.getElementById("enterWithoutMusicBtn").addEventListener("click", () => {
+      setMusicState(false);
+      dismissGate();
+    });
+
+    document.getElementById("enterNeutralBtn").addEventListener("click", () => {
+      setMusicState(null);
+      dismissGate();
+    });
+
+    // Interactive Welcomer Snow, Snowball Rolling & Drag-and-Throw Physics
+    (function initGateSnowSandbox() {
+      const canvas = document.getElementById("gateSnowCanvas");
+      const gateEl = document.getElementById("xmasGate");
+      if (!canvas || !gateEl) return;
+      const ctx = canvas.getContext("2d");
+
+      let w = 0, h = 0;
+      let driftCols = [];
+      let fallingFlakes = [];
+      let snowballs = [];
+      let bursts = [];
+
+      const pointer = {
+        x: -9999,
+        y: -9999,
+        prevX: -9999,
+        prevY: -9999,
+        vx: 0,
+        vy: 0,
+        active: false,
+        draggingBall: null,
+        rollAccumulator: 0
+      };
+
+      function getCardLedgeRect() {
+        const card = gateEl.querySelector(".xmas-gate-card");
+        if (!card) return null;
+        const cr = card.getBoundingClientRect();
+        const gr = gateEl.getBoundingClientRect();
+        return {
+          left: cr.left - gr.left,
+          right: cr.right - gr.left,
+          top: cr.top - gr.top,
+          bottom: cr.bottom - gr.top
+        };
+      }
+
+      function resizeGateCanvas() {
+        const rect = gateEl.getBoundingClientRect();
+        w = canvas.width = Math.max(1, Math.floor(rect.width));
+        h = canvas.height = Math.max(1, Math.floor(rect.height));
+
+        const colCount = Math.max(40, Math.floor(w / 14));
+        const prev = driftCols;
+        driftCols = Array.from({ length: colCount }, (_, i) => {
+          const x = (i / (colCount - 1)) * w;
+          const card = getCardLedgeRect();
+          const onCard = card && x >= card.left + 8 && x <= card.right - 8;
+          const baseDepth = onCard ? 16 + Math.sin(i * 0.45) * 5 : 22 + Math.sin(i * 0.22) * 7;
+          const oldDepth = prev[i] ? prev[i].depth : baseDepth;
+          return { x, depth: oldDepth, target: baseDepth };
+        });
+
+        if (!fallingFlakes.length) {
+          fallingFlakes = Array.from({ length: 120 }, () => ({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: Math.random() * 3.2 + 1.4,
+            vx: (Math.random() - 0.5) * 0.8,
+            vy: Math.random() * 1.6 + 0.9,
+            settled: false,
+            greenTint: Math.random() < 0.14
+          }));
+        }
+      }
+
+      function spawnBurst(x, y, count = 16, power = 4.5) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = Math.random() * power + 1.2;
+          bursts.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.5,
+            r: Math.random() * 3.5 + 1.5,
+            life: 1
+          });
+        }
+      }
+
+      function disturbSnowAt(px, py, speed) {
+        if (!driftCols.length) return;
+        const radius = 56;
+        for (const col of driftCols) {
+          const dist = Math.abs(col.x - px);
+          if (dist < radius) {
+            const card = getCardLedgeRect();
+            const ledgeY = (card && col.x >= card.left + 8 && col.x <= card.right - 8)
+              ? card.top - col.depth * 0.45
+              : h - col.depth * 0.45;
+            if (Math.abs(py - ledgeY) < 48 && col.depth > 2) {
+              const shed = Math.min(col.depth - 1.5, 1.4 + speed * 0.08);
+              col.depth -= shed;
+              for (let k = 0; k < 2; k++) {
+                fallingFlakes.push({
+                  x: col.x + (Math.random() - 0.5) * 14,
+                  y: ledgeY - 2,
+                  vx: (Math.random() - 0.5) * 2.2 + pointer.vx * 0.12,
+                  vy: Math.random() * 1.8 + 1.4,
+                  r: Math.random() * 3.2 + 1.8,
+                  settled: false,
+                  greenTint: Math.random() < 0.12
+                });
+              }
+            }
+          }
+        }
+      }
+
+      function rollSnowball(px, py, moveDist) {
+        pointer.rollAccumulator += moveDist;
+        const existing = snowballs.find((b) => !b.thrown && Math.hypot(b.x - px, b.y - py) < b.r + 36);
+        if (existing) {
+          existing.x = existing.x * 0.45 + px * 0.55;
+          existing.y = existing.y * 0.45 + py * 0.55;
+          existing.r = Math.min(34, existing.r + moveDist * 0.055);
+          existing.angle += moveDist * 0.04;
+          return;
+        }
+        if (pointer.rollAccumulator > 48 && snowballs.filter((b) => !b.thrown).length < 4) {
+          pointer.rollAccumulator = 0;
+          snowballs.push({
+            x: px,
+            y: py,
+            vx: pointer.vx * 0.25,
+            vy: pointer.vy * 0.25,
+            r: 13,
+            angle: 0,
+            dragging: false,
+            thrown: false,
+            life: 1
+          });
+        }
+      }
+
+      function updatePointer(e) {
+        const rect = canvas.getBoundingClientRect();
+        const nx = e.clientX - rect.left;
+        const ny = e.clientY - rect.top;
+        if (pointer.active) {
+          pointer.vx = nx - pointer.x;
+          pointer.vy = ny - pointer.y;
+        }
+        pointer.prevX = pointer.x;
+        pointer.prevY = pointer.y;
+        pointer.x = nx;
+        pointer.y = ny;
+
+        const speed = Math.hypot(pointer.vx, pointer.vy);
+        if (pointer.draggingBall) {
+          pointer.draggingBall.x = nx;
+          pointer.draggingBall.y = ny;
+          pointer.draggingBall.vx = pointer.vx * 0.72;
+          pointer.draggingBall.vy = pointer.vy * 0.72;
+          pointer.draggingBall.angle += speed * 0.05;
+        } else {
+          disturbSnowAt(nx, ny, speed);
+          if (speed > 3.5) {
+            rollSnowball(nx, ny, speed);
+          }
+        }
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        pointer.active = true;
+        pointer.x = px;
+        pointer.y = py;
+
+        // Grab nearest snowball if clicked near it
+        const hit = snowballs.find((b) => Math.hypot(b.x - px, b.y - py) <= b.r + 16);
+        if (hit) {
+          hit.dragging = true;
+          hit.thrown = false;
+          pointer.draggingBall = hit;
+          canvas.setPointerCapture(e.pointerId);
+        } else {
+          disturbSnowAt(px, py, 14);
+        }
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        updatePointer(e);
+      });
+
+      function releasePointer(e) {
+        if (pointer.draggingBall) {
+          const b = pointer.draggingBall;
+          b.dragging = false;
+          b.thrown = true;
+          // Boost throw velocity slightly for crisp tossing feel
+          b.vx = Math.max(-36, Math.min(36, b.vx * 1.35));
+          b.vy = Math.max(-36, Math.min(36, b.vy * 1.35 - 4));
+          pointer.draggingBall = null;
+          try { canvas.releasePointerCapture(e.pointerId); } catch {}
+        }
+        pointer.active = false;
+        pointer.vx = 0;
+        pointer.vy = 0;
+      }
+
+      canvas.addEventListener("pointerup", releasePointer);
+      canvas.addEventListener("pointercancel", releasePointer);
+
+      function step() {
+        if (gateEl.classList.contains("hidden")) {
+          requestAnimationFrame(step);
+          return;
+        }
+        ctx.clearRect(0, 0, w, h);
+
+        const card = getCardLedgeRect();
+
+        // Update falling flakes
+        for (const f of fallingFlakes) {
+          f.x += f.vx + Math.sin(f.y * 0.02) * 0.35;
+          f.y += f.vy;
+          f.vy = Math.min(5.2, f.vy + 0.035);
+
+          // Check collision with thrown snowballs
+          for (const b of snowballs) {
+            if (b.thrown && Math.hypot(f.x - b.x, f.y - b.y) < b.r + 8) {
+              f.vx += b.vx * 0.25 + (Math.random() - 0.5) * 3;
+              f.vy = -Math.abs(b.vy * 0.2) - 1.5;
+            }
+          }
+
+          if (f.y > h + 10) {
+            f.x = Math.random() * w;
+            f.y = -10;
+            f.vx = (Math.random() - 0.5) * 0.9;
+            f.vy = Math.random() * 1.6 + 0.9;
+          }
+          if (f.x < -12) f.x = w + 12;
+          if (f.x > w + 12) f.x = -12;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = f.greenTint ? "rgba(134,239,172,0.82)" : "rgba(248,250,252,0.88)";
+          ctx.fill();
+        }
+
+        // Gently regrow drifts & draw settled snow on floor + card top
+        if (driftCols.length) {
+          for (const col of driftCols) {
+            col.depth += (col.target - col.depth) * 0.004;
+          }
+
+          // Floor drift
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          for (const col of driftCols) {
+            ctx.lineTo(col.x, h - col.depth);
+          }
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          ctx.fillStyle = "rgba(240, 253, 244, 0.86)";
+          ctx.fill();
+
+          // Card top snow ledge
+          if (card) {
+            ctx.beginPath();
+            ctx.moveTo(card.left + 8, card.top + 4);
+            for (const col of driftCols) {
+              if (col.x >= card.left + 8 && col.x <= card.right - 8) {
+                ctx.lineTo(col.x, card.top - col.depth * 0.55);
+              }
+            }
+            ctx.lineTo(card.right - 8, card.top + 4);
+            ctx.closePath();
+            ctx.fillStyle = "rgba(248, 250, 252, 0.92)";
+            ctx.fill();
+          }
+        }
+
+        // Update & draw snowballs
+        for (let i = snowballs.length - 1; i >= 0; i--) {
+          const b = snowballs[i];
+          if (!b.dragging) {
+            b.vy += 0.36;
+            b.x += b.vx;
+            b.y += b.vy;
+            b.vx *= 0.992;
+            b.angle += b.vx * 0.05;
+
+            if (b.y + b.r > h - 8) {
+              b.y = h - 8 - b.r;
+              b.vy *= -0.45;
+              b.vx *= 0.78;
+              if (b.thrown && Math.abs(b.vy) < 2.2) {
+                spawnBurst(b.x, b.y + b.r, 14, 3.8);
+                snowballs.splice(i, 1);
+                continue;
+              }
+            }
+            if (b.x < b.r || b.x > w - b.r) {
+              b.vx *= -0.6;
+              b.x = Math.max(b.r, Math.min(w - b.r, b.x));
+            }
+            if (b.y < -80) {
+              snowballs.splice(i, 1);
+              continue;
+            }
+          }
+
+          // Draw snowball with shading
+          const grad = ctx.createRadialGradient(
+            b.x - b.r * 0.32,
+            b.y - b.r * 0.32,
+            b.r * 0.15,
+            b.x,
+            b.y,
+            b.r
+          );
+          grad.addColorStop(0, "#ffffff");
+          grad.addColorStop(0.7, "#dcfce7");
+          grad.addColorStop(1, "#86efac");
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.shadowColor = b.dragging ? "rgba(0,255,102,0.75)" : "rgba(255,255,255,0.45)";
+          ctx.shadowBlur = b.dragging ? 18 : 10;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Update & draw impact bursts
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const p = bursts[i];
+          p.vy += 0.22;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= 0.032;
+          if (p.life <= 0) {
+            bursts.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(248, 250, 252, ${p.life})`;
+          ctx.fill();
+        }
+
+        requestAnimationFrame(step);
+      }
+
+      window.addEventListener("resize", resizeGateCanvas);
+      resizeGateCanvas();
+      step();
+    })();
+
+    window.addEventListener("resize", resizeSnow);
+    resizeSnow();
+    drawSnow();
+    renderCategories();
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
